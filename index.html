@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Systems & OS Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 bg-gray-100 min-h-screen">
+
+    <div id="app" class="max-w-4xl mx-auto">
+        <header class="text-center mb-8 p-4 bg-white shadow-lg rounded-xl sticky top-0 z-50">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-blue-800">Computer Systems & OS Quiz</h1>
+            <p id="progress-display" class="text-gray-600 mt-2">Loading...</p>
+            <p id="score-display" class="text-xl font-medium text-blue-600 mt-2">Score: 0 / 0</p>
+        </header>
+
+        <div id="quiz-container">
+            </div>
+
+        <div class="mt-8 flex justify-center space-x-4">
+            <button onclick="loadQuiz()" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300 transform hover:scale-105">
+                Restart Quiz
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Source: 128 Questions on Computer Systems and Operating Systems
+        const quizData = [
+  {
+    "q": "The components of a computer system include:",
+    "a": "All the above",
+    "o": ["Software", "Hardware", "User", "All the above"]
+  },
+  {
+    "q": "What component of a computer system do END USERS interact with?",
+    "a": "Application Programs",
+    "o": ["CPU", "Chache Memory", "Application Programs", "Non the above"]
+  },
+  {
+    "q": "Application Programs are part of:",
+    "a": "Software component",
+    "o": ["Software component", "Hardware component", "Operating System", "Non the above"]
+  },
+  {
+    "q": "Describe the user modification ability for RAM and ROM:",
+    "a": "RAM is user modified while ROM is not",
+    "o": ["RAM is user modified while ROM is not", "ROM is user modified while RAM is not", "Both RAM and ROM are user modified", "Neither RAM nor ROM are user modified"]
+  },
+  {
+    "q": "Describe the relationship between CACHE MEMORY and processor speed:",
+    "a": "Cache Memory increases processor speed",
+    "o": ["Cache Memory decreases processor speed", "Cache Memory increases processor speed", "Cache Memory does not affect processor speed", "The effect cannot be measured"]
+  },
+  {
+    "q": "……… is defined as the program running all the times on the computer to communicate with all the computer components:",
+    "a": "Operating System (OS)",
+    "o": ["Application Program", "Run Time Environment", "Compilers", "Operating System (OS)"]
+  },
+  {
+    "q": "………. is a system with more than one processor to maximize the system speed:",
+    "a": "Multi-Processor System",
+    "o": ["Batch System", "Multi-Processor System", "Multi-Programming System", "Real Time System"]
+  },
+  {
+    "q": "All of these are activities supported by modern operating systems except for:",
+    "a": "Cost Management",
+    "o": ["Process Management", "Memory Management", "File Management", "Cost Management"]
+  },
+  {
+    "q": "Real Time Systems are categorized into:",
+    "a": "Both A and B",
+    "o": ["Hard Real Time Systems", "Soft Real Time Systems", "Both A and B", "Non the above"]
+  },
+  {
+    "q": "In which type of Operating system does MULTIPLE USERS share the CPU at the SAME TIME?",
+    "a": "Multi-Tasking System",
+    "o": ["Batch System", "Multi-Tasking System", "Multi-Processor System", "Real Time System"]
+  },
+  {
+    "q": "RAM, ROM and Cache Memory are a part of secondary storage",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Both Application Programs and Operating Systems are hardware components",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Output units show the result of a process",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "RAM is volatile memory",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "What is the main difference between a Program and a Process:",
+    "a": "A Process is an active element while a Program is a passive element",
+    "o": ["A Process is an active element while a Program is a passive element", "A Process is a passive element while a Program is an active element", "A Process is mostly passive while a Program is mostly active", "Non the above"]
+  },
+  {
+    "q": "A Process can be described as:",
+    "a": "A Program in execution",
+    "o": ["A Program before execution", "A Program after execution", "A Program in execution", "Non the above"]
+  },
+  {
+    "q": "A resource is:",
+    "a": "Both A and B are correct",
+    "o": ["Hardware used in the system by an active process", "Software used in the system by an active process", "Both A and B are correct", "Non the above"]
+  },
+  {
+    "q": "Which of the following is NOT a process state:",
+    "a": "Old",
+    "o": ["Old", "Ready", "Running", "Terminated"]
+  },
+  {
+    "q": "What are the different steps to utilize a resource by a process?",
+    "a": "Request, Use then Release",
+    "o": ["Request, Use then Release", "Request, Release then Use", "Release, Use then Request", "Release, Request then Use"]
+  },
+  {
+    "q": "A Process Control Block (PCB) contains:",
+    "a": "All the above",
+    "o": ["Process State", "Process Priority", "I/O information (i.e., Opened Files, I/O devices)", "All the above"]
+  },
+  {
+    "q": "Context Switch can be defined as:",
+    "a": "The time needed by the OS to switch the CPU from a process to another",
+    "o": ["The time needed by the OS to load a program into the ready queue", "The time used by the OS to do useful work", "The time needed by the OS to switch the CPU from a process to another", "Non the above"]
+  },
+  {
+    "q": "The process state New, means that the process is being created",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "If an interrupt occurs, the state of process goes back from Running to Ready",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The Long-Term Scheduler determines the degree of multi-programming",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Some of the CPU Scheduling Methods are:",
+    "a": "All the above",
+    "o": ["First Come First Serviced (FCFS)", "Shortest Job Firs (SJF)", "Priority Scheduling", "All the above"]
+  },
+  {
+    "q": "In Preemptive Scheduling:",
+    "a": "CPU CAN RELEASE a process if a process with higher priority comes",
+    "o": ["CPU CANNOT release a process if a process with higher priority comes", "CPU CAN RELEASE a process if a process with higher priority comes", "The CPU is allocated by a certain process until the process releases CPU", "Non the above"]
+  },
+  {
+    "q": "System Throughput is defined as:",
+    "a": "The number of processes that are completed per time unit",
+    "o": ["The number of processes that are completed per time unit", "The total time needed for process execution", "The sum of all periods the process spends waiting in the ready queue", "It is the time from the submission of a process until the first response is produced"]
+  },
+  {
+    "q": "Turnaround Time is defined as:",
+    "a": "The total time needed for process execution",
+    "o": ["The number of processes that are completed per time unit", "The total time needed for process execution", "The sum of all periods the process spends waiting in the ready queue", "It is the time from the submission of a process until the first response is produced"]
+  },
+  {
+    "q": "Waiting Time is defined as:",
+    "a": "The sum of all periods the process spends waiting in the ready queue",
+    "o": ["The number of processes that are completed per time unit", "The total time needed for process execution", "The sum of all periods the process spends waiting in the ready queue", "It is the time from the submission of a process until the first response is produced"]
+  },
+  {
+    "q": "Response Time is defined as:",
+    "a": "It is the time from the submission of a process until the first response is produced",
+    "o": ["The number of processes that are completed per time unit", "The total time needed for process execution", "The sum of all periods the process spends waiting in the ready queue", "It is the time from the submission of a process until the first response is produced"]
+  },
+  {
+    "q": "It is desirable to Maximize…………and minimize……………?",
+    "a": "Maximize CPU utilization and minimize Waiting Time",
+    "o": ["Maximize CPU utilization and minimize Waiting Time", "Maximize Waiting Time and minimize CPU utilization", "Maximize Response Time and minimize System Throughput", "Non the above"]
+  },
+  {
+    "q": "To Maximize CPU utilization, we need to:",
+    "a": "Keep CPU as busy as possible",
+    "o": ["Keep CPU as free as possible", "Keep CPU as busy as possible", "Keep RAM as free as possible", "Keep RAM as busy as possible"]
+  },
+  {
+    "q": "Starvation is a problem that faces FCFS Scheduling",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Increasing the Quantum in Quantum Scheduling increases the context switch",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Using SRTF, the average waiting time is:",
+    "a": "3.22",
+    "o": ["10", "1.75", "3.22", "7"]
+  },
+  {
+    "q": "Using SRTF, the average turnaround time is:",
+    "a": "17",
+    "o": ["6", "17", "4", "25"]
+  },
+  {
+    "q": "Using SRTF, the total execution time for all the processes is:",
+    "a": "17",
+    "o": ["14", "17", "15", "20"]
+  },
+  {
+    "q": "The execution sequence is:",
+    "a": "P1,P2,P3,P1,P2,P2",
+    "o": ["P2,P3,P2,P1,P2,P2", "P1,P2,P3,P2,P1,P3", "P1,P2,P3,P1,P2,P2", "None of the above"]
+  },
+  {
+    "q": "The waiting time of P2 is",
+    "a": "11",
+    "o": ["4", "11", "25", "12"]
+  },
+  {
+    "q": "The waiting time of P3 is",
+    "a": "11",
+    "o": ["4", "11", "25", "12"]
+  },
+  {
+    "q": "The turnaround time of P1 is",
+    "a": "25",
+    "o": ["4", "11", "25", "12"]
+  },
+  {
+    "q": "The average wait time is",
+    "a": "10.33",
+    "o": ["8.5", "10.33", "9.66", "11"]
+  },
+  {
+    "q": "FCFS Scheduling results in a long waiting time for small processes",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "First Come First Serviced (FCFS) is non-preemptive",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The smallest division of a magnetic disk is:",
+    "a": "Sector",
+    "o": ["Cylinder", "Track", "Sector", "Platte"]
+  },
+  {
+    "q": "A Cylinder consists of a group of……….:",
+    "a": "Tracks",
+    "o": ["Disks", "Tracks", "Sectors", "Platters"]
+  },
+  {
+    "q": "One of the parameters we can use to measure disk performance is:",
+    "a": "Disk Access Time",
+    "o": ["Disk Access Time", "Waiting Time", "Turnaround Time", "Response Time"]
+  },
+  {
+    "q": "The operating system is responsible for?",
+    "a": "all of the mentioned",
+    "o": ["disk initialization", "booting from disk", "bad-block recovery", "all of the mentioned"]
+  },
+  {
+    "q": "…………….may suffer from starvation of some requests.",
+    "a": "SSTF Scheduling",
+    "o": ["FCFS Scheduling", "SSTF Scheduling", "C-Scan Scheduling", "C-Look Scheduling"]
+  },
+  {
+    "q": "The data structure for a sector typically contains ____________",
+    "a": "all of the mentioned",
+    "o": ["header", "data area", "trailer", "all of the mentioned"]
+  },
+  {
+    "q": "SSTF algorithm, like SJF may suffer from starvation of some requests.",
+    "a": "may cause starvation",
+    "o": ["may cause starvation", "will cause starvation", "does not cause starvation", "causes aging"]
+  },
+  {
+    "q": "In the __ algorithm, the disk arm starts at one end of the disk and moves toward the other end, servicing requests till the other end of the disk. At the other end, the direction is reversed and servicing continues.",
+    "a": "SCAN",
+    "o": ["FCFS", "SCAN", "C-SCAN", "C-look"]
+  },
+  {
+    "q": "In the ___ algorithm, the disk head moves from one end to the other, servicing requests along the way. When the head reaches the other end, it immediately returns to the beginning of the disk without servicing any requests on the return trip.",
+    "a": "C-SCAN",
+    "o": ["SSTF", "SCAN", "C-SCAN", "C-LOOK"]
+  },
+  {
+    "q": "What is the disk bandwidth?",
+    "a": "the total number of bytes transferred divided by the total time between the first request for service and the completion on the last transfer",
+    "o": ["the total number of bytes transferred", "total time between the first request for service and the completion on the last transfer", "the total number of bytes transferred divided by the total time between the first request for service and the completion on the last transfer", "none of the mentioned"]
+  },
+  {
+    "q": "A Disk has 6 platters, each surface has 512 tracks, and each track has 512 sectors, assuming a sector’s size is 256 bytes, the disk capacity is:",
+    "a": "768 MB",
+    "o": ["768 MB", "384 MB", "768 KB", "384 KB"]
+  },
+  {
+    "q": "A disk has 6 platters and 5268 tracks per surface, how many tracks does the disk have?",
+    "a": "63,216",
+    "o": ["5,268", "31,608", "10,536", "63,216"]
+  },
+  {
+    "q": "Consider a disk queue with requests for I/O to blocks on cylinders. Queue: 98, 183, 37, 122, 14, 124, 65, 67. Head starts at: 53. Scheduling Technique: SSTF. According to this given data, what is a total head movement?",
+    "a": "236 Cylinder",
+    "o": ["230 Cylinder", "153 Cylinder", "236 Cylinder", "640 cylinder"]
+  },
+  {
+    "q": "The block is the smallest unit of data transfer, while the sector is the smallest storage unit.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Disk formatting prepares a storage device for initial use and involves low-level formatting, partitioning, and high-level formatting.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The three major methods of allocating disk space that are in wide use are _________",
+    "a": "all of the mentioned",
+    "o": ["contiguous", "linked", "indexed", "all of the mentioned"]
+  },
+  {
+    "q": "In contiguous file allocation:",
+    "a": "each file must occupy a set of contiguous blocks on the disk",
+    "o": ["each file must occupy a set of contiguous blocks on the disk", "each file is a linked list of disk blocks", "all the pointers to scattered blocks are placed together in one location", "none of the mentioned"]
+  },
+  {
+    "q": "In linked allocation _________",
+    "a": "each file is a linked list of disk blocks",
+    "o": ["each file must occupy a set of contiguous blocks on the disk", "each file is a linked list of disk blocks", "all the pointers to scattered blocks are placed together in one location", "none of the mentioned"]
+  },
+  {
+    "q": "In the linked allocation, the directory contains a pointer to which block?",
+    "a": "Both I and II",
+    "o": ["I only", "II only", "Both I and II", "Neither I nor II"]
+  },
+  {
+    "q": "There is no ______ with linked allocation.",
+    "a": "external fragmentation",
+    "o": ["internal fragmentation", "external fragmentation", "starvation", "all of the mentioned"]
+  },
+  {
+    "q": "In indexed allocation _________",
+    "a": "all the pointers to scattered blocks are placed together in one location",
+    "o": ["each file must occupy a set of contiguous blocks on the disk", "each file is a linked list of disk blocks", "all the pointers to scattered blocks are placed together in one location", "none of the mentioned"]
+  },
+  {
+    "q": "Contiguous allocation of a file is defined by _________",
+    "a": "disk address of the first block & length",
+    "o": ["disk address of the first block & length", "length & size of the block", "size of the block", "total size of the file"]
+  },
+  {
+    "q": "……………… allows any blocks to be read or written in no order.",
+    "a": "Both a and b",
+    "o": ["Direct access method", "Indexed access method", "Both a and b", "None of the mentioned"]
+  },
+  {
+    "q": "Sequential access allows reading or writing to any block in a file in no particular order.",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Indexed access utilizes an index with pointers to blocks, improving read speeds.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "An address generated by the CPU is known as_____ address, and an address seen by the memory unit is referred as address.",
+    "a": "logical, physical",
+    "o": ["physical, logical", "logical, virtual", "virtual, logical", "logical, physical"]
+  },
+  {
+    "q": "Run time mapping from virtual to physical address is done by:",
+    "a": "Memory management unit",
+    "o": ["Memory management unit", "CPU", "PCI", "None of the mentioned"]
+  },
+  {
+    "q": "What is compaction?",
+    "a": "a technique for overcoming external fragmentation",
+    "o": ["a technique for overcoming internal fragmentation", "a paging technique", "a technique for overcoming external fragmentation", "a technique for overcoming fatal error"]
+  },
+  {
+    "q": "A solution to the problem of external fragmentation is:",
+    "a": "compaction",
+    "o": ["compaction", "larger memory space", "smaller memory space", "none of the mentioned"]
+  },
+  {
+    "q": "The ______ swaps processes in and out of the memory.",
+    "a": "Memory manager",
+    "o": ["Memory manager", "CPU", "CPU manager", "User"]
+  },
+  {
+    "q": "Swapping requires a _____","a": "backing store","o": ["motherboard", "keyboard", "monitor", "backing store"]},
+  {
+    "q": "The backing store is generally a:",
+    "a": "all of the mentioned",
+    "o": ["fast disk", "disk large enough to accommodate copies of all memory images", "disk to provide direct access to the memory images", "all of the mentioned"]
+  },
+  {
+    "q": "The major part of swap time is ______ time.",
+    "a": "transfer",
+    "o": ["waiting", "transfer", "execution", "none of the mentioned"]
+  },
+  {
+    "q": "In contiguous memory allocation:",
+    "a": "each process is contained in a single contiguous section of memory",
+    "o": ["each process is contained in a single contiguous section of memory", "all processes are contained in a single contiguous section of memory", "the memory space is contiguous", "none of the mentioned"]
+  },
+  {
+    "q": "The relocation register helps in ________",
+    "a": "to protect the address spaces of processes",
+    "o": ["providing more address space to processes", "a different address space to processes", "to protect the address spaces of processes", "none of the mentioned"]
+  },
+  {
+    "q": "When memory is divided into several fixed sized partitions, each partition may contain ____",
+    "a": "exactly one process",
+    "o": ["exactly one process", "at least one process", "multiple processes at once", "none of the mentioned"]
+  },
+  {
+    "q": "The first fit, best fit and worst fit are strategies to select a:",
+    "a": "free hole from a set of available holes",
+    "o": ["process from a queue to put in memory", "processor to run the next process", "free hole from a set of available holes", "all of the mentioned"]
+  },
+  {
+    "q": "______ is generally faster than ______ and ______.",
+    "a": "first fit, best fit, worst fit",
+    "o": ["first fit, best fit, worst fit", "best fit, first fit, worst fit", "worst fit, best fit, first fit", "none of the mentioned"]
+  },
+  {
+    "q": "Contiguous memory allocation having variable size partition suffers from:",
+    "a": "external fragmentation",
+    "o": ["external fragmentation", "internal fragmentation", "both external and internal fragmentation", "none of the mentioned"]
+  },
+  {
+    "q": "Base and limit registers help protect the OS and user processes by defining allowed memory ranges.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The logical address is the address seen by the memory unit",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "External fragmentation will not occur when?",
+    "a": "no matter which algorithm is used, it will always occur",
+    "o": ["first fit is used", "best fit is used", "worst fit is used", "no matter which algorithm is used, it will always occur"]
+  },
+  {
+    "q": "The size of a process is limited to the size of ________",
+    "a": "physical memory",
+    "o": ["physical memory", "external storage", "secondary storage", "none of the mentioned"]
+  },
+  {
+    "q": "The ______ time in a swap out of a running process and swap in of a new process into the memory is very high.",
+    "a": "context – switch",
+    "o": ["context – switch", "waiting", "execution", "all of the mentioned"]
+  },
+  {
+    "q": "Another solution to the problem of external fragmentation problem is to ________",
+    "a": "permit the logical address space of a process to be noncontiguous",
+    "o": ["permit the logical address space of a process to be noncontiguous", "permit smaller processes to be allocated memory at last", "permit larger processes to be allocated memory at last", "all of the mentioned"]
+  },
+  {
+    "q": "In fixed size partition, the degree of multiprogramming is bounded by:",
+    "a": "the number of partitions",
+    "o": ["the number of partitions", "the CPU utilization", "the memory size", "all of the mentioned"]
+  },
+  {
+    "q": "The base register is also known as the ________",
+    "a": "relocation register",
+    "o": ["basic register", "regular register", "relocation register", "delocation register"]
+  },
+  {
+    "q": "A sector address consists of cylinder number, surface number, and sector number.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "A hard disk with 6 plates has 6 tracks per cylinder.",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Inter-sector gaps are included to prevent data interference between sectors.",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Disk bandwidth is the time it takes to read or write to disk.",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The operating system and the other processes are protected from being modified by an already running process because ________",
+    "a": "every address generated by the CPU is being checked against the relocation and limit registers",
+    "o": ["they are in different memory spaces", "they are in different logical addresses", "they have a protection algorithm", "every address generated by the CPU is being checked against the relocation and limit registers"]
+  },
+  {
+    "q": "The relocation register is used to protect user programs from each other.",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The process of dividing a disk into sectors that the disk controller can read and write is known as:",
+    "a": "low-level formatting",
+    "o": ["partitioning", "swap space creation", "low-level formatting", "none of the mentioned"]
+  },
+  {
+    "q": "………..is to keep data safe from improper access by controlling file operations such as; read, write, and append.",
+    "a": "Data protection",
+    "o": ["Data protection", "Data reliability", "Both a and b", "None of the mentioned"]
+  },
+  {
+    "q": "Another name for logical address is ________",
+    "a": "virtual address",
+    "o": ["virtual address", "physical address", "absolute address", "none of the mentioned"]
+  },
+  {
+    "q": "Schedulers can be classified into Long-Term and Short Term only",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "The Medium-Term Scheduler increases the degree of multiprogramming",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Increasing the Quantum in Quantum Scheduling increases the context switch",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "In SJF Scheduling, the process that comes first will be executed first",
+    "a": "False",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Hard Real Time Systems, critical tasks get priority over other tasks",
+    "a": "True",
+    "o": ["True", "False"]
+  },
+  {
+    "q": "Magnetic disks can be divided into tracks and sectors",
+    "a": "True",
+    "o": ["True", "False"]
+  }
+];
+
+        let shuffledQuestions = [];
+        let score = 0;
+        let totalAnswered = 0;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function escapeQuotes(str) {
+            if (typeof str !== 'string') return str;
+            return str.replace(/'/g, "\\'");
+        }
+
+        function loadQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            score = 0;
+            totalAnswered = 0;
+
+            shuffledQuestions = shuffleArray([...quizData]);
+
+            document.getElementById('score-display').textContent = `Score: 0 / ${shuffledQuestions.length}`;
+            document.getElementById('progress-display').textContent = `Answer all ${shuffledQuestions.length} shuffled questions.`;
+
+            shuffledQuestions.forEach((qItem, qIndex) => {
+                const shuffledOptions = shuffleArray([...qItem.o]);
+
+                const questionElement = document.createElement('div');
+                questionElement.className = 'p-6 mb-6 bg-white shadow-md rounded-lg transition duration-300 hover:shadow-lg';
+                
+                questionElement.innerHTML = `
+                    <p class="text-lg font-semibold text-gray-700 mb-4">
+                        ${qIndex + 1}. ${qItem.q}
+                    </p>
+                    <div class="space-y-3" id="q-${qIndex}">
+                        ${shuffledOptions.map((option) => `
+                            <label class="block cursor-pointer bg-gray-50 p-3 rounded-md border border-gray-200 hover:bg-blue-50 transition duration-150">
+                                <input type="radio" 
+                                       name="question-${qIndex}" 
+                                       value="${escapeQuotes(option)}" 
+                                       class="mr-3 text-blue-600 focus:ring-blue-500"
+                                       onchange="checkAnswer(${qIndex}, this.value, '${escapeQuotes(qItem.a)}')">
+                                ${option}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${qIndex}" class="mt-3 font-medium"></div>
+                `;
+                container.appendChild(questionElement);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function checkAnswer(qIndex, selectedValue, correctAnswer) {
+            const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+            const questionElement = document.getElementById(`q-${qIndex}`).closest('div.p-6');
+            const radios = document.querySelectorAll(`input[name="question-${qIndex}"]`);
+            
+            radios.forEach(radio => {
+                radio.disabled = true;
+                const label = radio.closest('label');
+                label.classList.remove('hover:bg-blue-50'); 
+                label.classList.add('cursor-not-allowed');
+            });
+
+            if (selectedValue === correctAnswer) {
+                score++;
+                feedbackDiv.innerHTML = '<span class="text-green-600">Correct!</span>';
+                questionElement.classList.add('bg-green-50');
+            } else {
+                feedbackDiv.innerHTML = `<span class="text-red-600">Incorrect. The correct answer was: <strong>${correctAnswer}</strong></span>`;
+                questionElement.classList.add('bg-red-50');
+            }
+
+            const labels = document.getElementById(`q-${qIndex}`).getElementsByTagName('label');
+            for (let label of labels) {
+                const input = label.querySelector('input');
+                if (input.value === correctAnswer) {
+                    label.classList.add('font-bold', 'text-green-700', 'border-green-400', 'bg-green-100');
+                }
+                if (input.value === selectedValue && selectedValue !== correctAnswer) {
+                    label.classList.add('font-semibold', 'text-red-700', 'border-red-400', 'bg-red-100');
+                }
+            }
+
+            totalAnswered++;
+            document.getElementById('score-display').textContent = `Score: ${score} / ${shuffledQuestions.length}`;
+            
+            if (totalAnswered === shuffledQuestions.length) {
+                 document.getElementById('progress-display').textContent = `Quiz Complete! Final Score: ${((score / shuffledQuestions.length) * 100).toFixed(1)}%`;
+            }
+        }
+
+        window.onload = loadQuiz;
+    </script>
+</body>
+</html>
